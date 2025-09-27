@@ -1,2 +1,7 @@
 pdf_files/*
 poetry.lock
+__pycache__/
+*.pyc
+vehicles.db
+vehicles.xlsx
+.venv/
