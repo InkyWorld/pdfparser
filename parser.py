@@ -1,6 +1,8 @@
 import re
-import pdfplumber
 from typing import Dict, Optional
+
+import pdfplumber
+
 
 class PdfParser:
     """Parse PDF file and extract structured data for Requests and Vehicles.
@@ -8,7 +10,7 @@ class PdfParser:
     The parser extracts:
     - ASVP number from the top-right corner.
     - Full name (PIB) of the debtor from "Параметри запиту".
-    - Vehicle information from "Результат обробки запиту" or a raw result message 
+    - Vehicle information from "Результат обробки запиту" or a raw result message
       if no vehicle data is available.
     """
 
@@ -97,36 +99,50 @@ class PdfParser:
             r"(?:VIN:[^\n]*\n[^\n]*\n)?"
             r"(?:Номер кузова:[^\n]*\n)?"
             r"Номерний знак:\s*([^\n]+)",
-            re.S
+            re.S,
         )
-        
+
         matches = list(pattern.finditer(result_block))
         if matches:
             for match in matches:
                 mark, model, category, year, license_plate = match.groups()
-                vehicles.append({
-                    "mark": mark.strip(),
-                    "model": model.strip(),
-                    "category": category.strip(),
-                    "year": year.strip(),
-                    "license_plate": license_plate.strip(),
-                    "raw_result": None
-                })
-            # If some of the records still do not contain data, 
+                vehicles.append(
+                    {
+                        "mark": mark.strip(),
+                        "model": model.strip(),
+                        "category": category.strip(),
+                        "year": year.strip(),
+                        "license_plate": license_plate.strip(),
+                        "raw_result": None,
+                    }
+                )
+            # If some of the records still do not contain data,
             # you can separately add Vehicle with NULL and raw_result
             if no_data:
-                vehicles.append({
-                    "mark": None, "model": None, "category": None,
-                    "year": None, "license_plate": None,
-                    "raw_result": "В МВС відсутні дані"
-                })
+                vehicles.append(
+                    {
+                        "mark": None,
+                        "model": None,
+                        "category": None,
+                        "year": None,
+                        "license_plate": None,
+                        "raw_result": "В МВС відсутні дані",
+                    }
+                )
             return {"asvp": asvp, "pib": pib, "vehicles": vehicles}
 
         else:
             # No vehicle found → one Vehicle from raw_result
-            vehicles.append({
-                "mark": None, "model": None, "category": None,
-                "year": None, "license_plate": None,
-                "raw_result": result_block.split("\nВідповідь отримано:")[0].strip()
-            })
+            vehicles.append(
+                {
+                    "mark": None,
+                    "model": None,
+                    "category": None,
+                    "year": None,
+                    "license_plate": None,
+                    "raw_result": result_block.split("\nВідповідь отримано:")[
+                        0
+                    ].strip(),
+                }
+            )
             return {"asvp": asvp, "pib": pib, "vehicles": vehicles}

@@ -1,7 +1,8 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
-from sqlalchemy.orm import relationship, declarative_base
+from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
+
 
 class Request(Base):
     __tablename__ = "requests"
@@ -10,6 +11,7 @@ class Request(Base):
     pib = Column(String, nullable=False)
 
     vehicles = relationship("Vehicle", back_populates="request")
+
 
 class Vehicle(Base):
     __tablename__ = "vehicles"
@@ -23,4 +25,3 @@ class Vehicle(Base):
     raw_result = Column(String, nullable=True)
 
     request = relationship("Request", back_populates="vehicles")
-
